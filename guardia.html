@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aptia - Modo Guardia</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="distribucion">
+    <aside class="barra-lateral" id="barra-lateral"></aside>
+
+    <main class="contenido">
+      <header class="barra-superior">
+        <h1>Control en Garita (Modo Guardia)</h1>
+        <a href="Aptia.html" class="boton-secundario">Volver al Panel</a>
+      </header>
+
+      <section class="panel-tabla" style="max-width: 480px;">
+        <h2>Simular escaneo de gafete QR</h2>
+        <p style="font-size: 14px; color: #475569; margin-bottom: 16px;">
+          Al escanear el QR que trae la persona en el pecho, se abre esta pantalla y registra su ingreso automáticamente.
+        </p>
+
+        <div class="campo">
+          <label for="select-persona">Seleccionar persona</label>
+          <select id="select-persona"></select>
+        </div>
+
+        <button type="button" class="boton-primario" style="width: 100%; padding: 14px;" id="btn-simular">
+          Simular escaneo QR
+        </button>
+      </section>
+    </main>
+  </div>
+
+  <!-- Pantalla completa verde o roja -->
+  <div id="pantalla-resultado" class="pantalla-resultado-guardia oculta">
+    <div class="titulo-resultado-guardia" id="res-titulo">APTO</div>
+    <h2 id="res-nombre" style="font-size: 28px; margin-bottom: 6px;"></h2>
+    <p id="res-empresa" style="font-size: 18px; opacity: 0.9;"></p>
+    <div id="res-motivo" class="motivo-guardia"></div>
+
+    <button type="button" class="boton-secundario" style="padding: 14px 28px; font-size: 16px;" id="btn-siguiente">
+      Siguiente persona
+    </button>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    renderMenu("guardia.html");
+
+    const selector = document.getElementById("select-persona");
+    selector.innerHTML = obtenerPersonas()
+      .map(function (p) {
+        return '<option value="' + p.id + '">' + p.nombre + ' (' + p.empresa + ')</option>';
+      })
+      .join("");
+
+    function procesarEscaneo(idPersona) {
+      const registro = registrarIngreso(idPersona);
+      if (!registro) {
+        alert("Código QR no reconocido.");
+        return;
+      }
+
+      const pantalla = document.getElementById("pantalla-resultado");
+      document.getElementById("res-titulo").textContent = registro.estado.textoEstado;
+      document.getElementById("res-nombre").textContent = registro.persona.nombre;
+      document.getElementById("res-empresa").textContent = registro.persona.empresa;
+      document.getElementById("res-motivo").textContent = "Motivo: " + registro.estado.motivo;
+
+      pantalla.className = registro.estado.apto
+        ? "pantalla-resultado-guardia verde"
+        : "pantalla-resultado-guardia rojo";
+    }
+
+    document.getElementById("btn-simular").addEventListener("click", function () {
+      procesarEscaneo(selector.value);
+    });
+
+    document.getElementById("btn-siguiente").addEventListener("click", function () {
+      document.getElementById("pantalla-resultado").classList.add("oculta");
+      window.history.replaceState({}, "", "guardia.html");
+    });
+
+    // Automático cuando el celular escanea el QR (guardia.html?id=X)
+    const idEscaneado = new URLSearchParams(window.location.search).get("id");
+    if (idEscaneado) {
+      procesarEscaneo(idEscaneado);
+    }
+  </script>
+</body>
+</html>

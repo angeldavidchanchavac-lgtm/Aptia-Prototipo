@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aptia</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="distribucion">
+
+        <aside class="barra-lateral">
+            <div class="marca">
+                <img src="aptia-fondo-oscuro.jpg" alt="Logo de Aptia" class="logo-aptia">
+            </div>
+
+            <nav class="menu">
+                <a href="#" class="opcion-menu activo">Panel</a>
+                <a href="#" class="opcion-menu" onclick="avisarNoDisponible(event)">Contratistas</a>
+                <a href="#" class="opcion-menu" onclick="avisarNoDisponible(event)">Accesos</a>
+                <a href="#" class="opcion-menu" onclick="avisarNoDisponible(event)">Vencimientos</a>
+                <a href="#" class="opcion-menu" onclick="avisarNoDisponible(event)">Reportes</a>
+            </nav>
+        </aside>
+
+        <main class="contenido">
+            <header class="barra-superior">
+                <h1>Control de Accesos</h1>
+                <button type="button" class="boton-primario" onclick="avisarNoDisponible()">Registrar ingreso</button>
+            </header>
+
+            <section class="tarjetas">
+                <article class="tarjeta aptos">
+                    <div class="titulo-tarjeta aptos">
+                        <span class="punto verde"></span>
+                        Aptos
+                    </div>
+                    <p class="numero-tarjeta" id="total-aptos">0</p>
+                </article>
+
+                <article class="tarjeta no-aptos">
+                    <div class="titulo-tarjeta no-aptos">
+                        <span class="punto rojo"></span>
+                        No aptos
+                    </div>
+                    <p class="numero-tarjeta" id="total-no-aptos">0</p>
+                </article>
+
+                <article class="tarjeta vencimientos">
+                    <div class="titulo-tarjeta vencimientos">
+                        <span class="punto amarillo"></span>
+                        Vencimientos
+                    </div>
+                    <p class="numero-tarjeta" id="total-vencimientos">0</p>
+                </article>
+            </section>
+
+            <section class="panel-tabla">
+                <h2>Ingresos Recientes</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Contratista</th>
+                            <th>Empresa</th>
+                            <th>Estado</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-ingresos">
+                        <tr>
+                            <td colspan="4" class="sin-datos">Aún no hay ingresos escaneados.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        function actualizarPanel() {
+            const ingresos = obtenerAccesos();
+            let aptos = 0;
+            let noAptos = 0;
+            let vencimientos = 0;
+
+            ingresos.forEach(function (ing) {
+                if (ing.resultado === "Permitido") {
+                    aptos++;
+                } else {
+                    noAptos++;
+                }
+                if (ing.porVencer) {
+                    vencimientos++;
+                }
+            });
+
+            document.getElementById("total-aptos").textContent = aptos;
+            document.getElementById("total-no-aptos").textContent = noAptos;
+            document.getElementById("total-vencimientos").textContent = vencimientos;
+
+            const cuerpo = document.getElementById("tabla-ingresos");
+            if (ingresos.length === 0) {
+                cuerpo.innerHTML = '<tr><td colspan="4" class="sin-datos">Aún no hay ingresos escaneados.</td></tr>';
+                return;
+            }
+
+            cuerpo.innerHTML = ingresos.slice(0, 10).map(function (ing) {
+                const persona = buscarPersonaPorId(ing.personaId);
+                const nombre = persona ? persona.nombre : "Desconocido";
+                const empresa = persona ? persona.empresa : "-";
+                const etiqueta = ing.resultado === "Permitido"
+                    ? '<span class="etiqueta apto">APTO</span>'
+                    : '<span class="etiqueta no-apto">NO APTO</span>';
+
+                return (
+                    "<tr>" +
+                    "<td>" + nombre + "</td>" +
+                    "<td>" + empresa + "</td>" +
+                    "<td>" + etiqueta + "</td>" +
+                    '<td><a href="ver.html?id=' + ing.personaId + '" class="boton-ver">Ver</a></td>' +
+                    "</tr>"
+                );
+            }).join("");
+        }
+
+        actualizarPanel();
+
+        window.addEventListener("storage", function () {
+            actualizarPanel();
+        });
+    </script>
+</body>
+</html>

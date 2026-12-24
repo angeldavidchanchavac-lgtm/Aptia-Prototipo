@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aptia - Detalle</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="distribucion">
+    <aside class="barra-lateral" id="barra-lateral"></aside>
+
+    <main class="contenido">
+      <header class="barra-superior">
+        <h1>Detalle de la persona</h1>
+        <a href="Aptia.html" class="boton-secundario">Volver</a>
+      </header>
+
+      <div id="contenedor-detalle"></div>
+    </main>
+  </div>
+
+  <script src="https://cloudflare.com"></script>
+  <script src="app.js"></script>
+  <script>
+    renderMenu("Aptia.html");
+
+    const params = new URLSearchParams(window.location.search);
+    const idPersona = params.get("id");
+    const persona = buscarPersonaPorId(idPersona);
+    const contenedor = document.getElementById("contenedor-detalle");
+
+    if (!persona) {
+      contenedor.innerHTML =
+        '<div class="aviso error">No se encontró la persona solicitada. <a href="Aptia.html">Volver al Panel</a></div>';
+    } else {
+      const estado = calcularEstado(persona);
+
+      const etiquetaEstado = estado.apto
+        ? '<span class="etiqueta apto">APTO</span>'
+        : '<span class="etiqueta no-apto">NO APTO</span>';
+
+      const colorMotivo = estado.apto ? "#166534" : "#DC2626";
+
+      contenedor.innerHTML =
+        '<section class="panel-tabla">' +
+        "<h2>Ficha de verificación y QR</h2>" +
+        '<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start;">' +
+        '<div class="rejilla-datos" style="flex: 1; min-width: 260px;">' +
+        '<div class="dato-item"><div class="dato-etiqueta">Nombre</div><div class="dato-valor">' + persona.nombre + "</div></div>" +
+        '<div class="dato-item"><div class="dato-etiqueta">Empresa</div><div class="dato-valor">' + persona.empresa + "</div></div>" +
+        '<div class="dato-item"><div class="dato-etiqueta">Estado</div><div class="dato-valor">' + etiquetaEstado + "</div></div>" +
+        '<div class="dato-item"><div class="dato-etiqueta">Motivo</div><div class="dato-valor" style="color: ' + colorMotivo + ';">' + estado.motivo + "</div></div>" +
+        "</div>" +
+        '<div class="caja-qr">' +
+        '<div id="qr-detalle"></div>' +
+        '<button type="button" class="boton-secundario" id="btn-descargar">Descargar QR</button>' +
+        "</div>" +
+        "</div>" +
+        "</section>";
+
+      dibujarQR(document.getElementById("qr-detalle"), persona.id, 160);
+
+      document.getElementById("btn-descargar").addEventListener("click", function () {
+        const caja = document.getElementById("qr-detalle");
+        const canvas = caja.querySelector("canvas");
+        const img = caja.querySelector("img");
+        const enlace = document.createElement("a");
+        enlace.download = "QR_" + persona.nombre.replace(/\s+/g, "_") + ".png";
+        if (canvas) {
+          enlace.href = canvas.toDataURL("image/png");
+          enlace.click();
+        } else if (img) {
+          enlace.href = img.src;
+          enlace.click();
+        }
+      });
+    }
+  </script>
+</body>
+</html>
