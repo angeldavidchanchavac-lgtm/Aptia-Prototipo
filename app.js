@@ -5,7 +5,7 @@
 const CLAVE_PERSONAS = "aptia_personas_v8";
 const CLAVE_ACCESOS = "aptia_accesos_v8";
 const DIAS_VIGENCIA_CHARLA = 30;
-const DIAS_ALERTA_VENCIMIENTO = 30;
+const DIAS_ALERTA_VENCIMIENTO = 5;
 
 function obtenerHoySinHora() {
   const ahora = new Date();
