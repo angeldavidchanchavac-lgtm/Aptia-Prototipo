@@ -13,7 +13,7 @@
     <main class="contenido">
       <header class="barra-superior">
         <h1>Control en Garita (Modo Guardia)</h1>
-        <a href="Aptia.html" class="boton-secundario">Volver al Panel</a>
+        <a href="index.html" class="boton-secundario">Volver al Panel</a>
       </header>
 
       <section class="panel-tabla" style="max-width: 480px;">
@@ -34,7 +34,6 @@
     </main>
   </div>
 
-  <!-- Pantalla completa verde o roja -->
   <div id="pantalla-resultado" class="pantalla-resultado-guardia oculta">
     <div class="titulo-resultado-guardia" id="res-titulo">APTO</div>
     <h2 id="res-nombre" style="font-size: 28px; margin-bottom: 6px;"></h2>
@@ -84,7 +83,6 @@
       window.history.replaceState({}, "", "guardia.html");
     });
 
-    // Automático cuando el celular escanea el QR (guardia.html?id=X)
     const idEscaneado = new URLSearchParams(window.location.search).get("id");
     if (idEscaneado) {
       procesarEscaneo(idEscaneado);
