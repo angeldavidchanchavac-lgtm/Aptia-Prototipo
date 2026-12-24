@@ -2,8 +2,8 @@
    APTIA - CEREBRO COMPARTIDO (app.js)
    ========================================================= */
 
-const CLAVE_PERSONAS = "aptia_personas_v6";
-const CLAVE_ACCESOS = "aptia_accesos_v6";
+const CLAVE_PERSONAS = "aptia_personas_v8";
+const CLAVE_ACCESOS = "aptia_accesos_v8";
 const DIAS_VIGENCIA_CHARLA = 30;
 const DIAS_ALERTA_VENCIMIENTO = 30;
 
@@ -53,50 +53,37 @@ function formatoDDMMAAAA(fechaTexto) {
   return d + "/" + m + "/" + fecha.getFullYear();
 }
 
-// 5 personas de ejemplo para que puedas escanear y probar en el Panel
 function crearPersonasIniciales() {
   return [
     {
       id: "1",
       nombre: "Carlos Méndez",
       empresa: "Constructora Norte",
-      charlaFecha: fechaDesdeHoy(-5) // Vigente -> APTO ("Todo en regla")
+      charlaFecha: fechaDesdeHoy(-5)
     },
     {
       id: "2",
       nombre: "Lucía Pérez",
       empresa: "Leonida",
-      charlaFecha: "" // Sin charla -> NO APTO ("No recibió la charla de seguridad")
+      charlaFecha: ""
     },
     {
       id: "3",
       nombre: "Andrés Rojas",
       empresa: "Leonida",
-      charlaFecha: fechaDesdeHoy(-20) // Le quedan 10 días -> APTO ("Todo en regla", cuenta en Vencimientos)
+      charlaFecha: fechaDesdeHoy(-20)
     },
     {
       id: "4",
       nombre: "Sofía Morales",
       empresa: "Mi Empresa",
-      charlaFecha: fechaDesdeHoy(-38) // Vencida -> NO APTO ("Charla de seguridad vencida el ...")
+      charlaFecha: fechaDesdeHoy(-38)
     },
     {
       id: "5",
       nombre: "Diego Herrera",
       empresa: "Mi Empresa",
-      charlaFecha: fechaDesdeHoy(-2) // Vigente -> APTO ("Todo en regla")
-    }
-  ];
-}
-
-function crearAccesosIniciales() {
-  return [
-    {
-      id: "ACC-1",
-      personaId: "1",
-      fecha: fechaDesdeHoy(0),
-      resultado: "Permitido",
-      motivo: "Todo en regla"
+      charlaFecha: fechaDesdeHoy(-2)
     }
   ];
 }
@@ -106,7 +93,7 @@ function inicializarDatos() {
     localStorage.setItem(CLAVE_PERSONAS, JSON.stringify(crearPersonasIniciales()));
   }
   if (!localStorage.getItem(CLAVE_ACCESOS)) {
-    localStorage.setItem(CLAVE_ACCESOS, JSON.stringify(crearAccesosIniciales()));
+    localStorage.setItem(CLAVE_ACCESOS, JSON.stringify([]));
   }
 }
 
@@ -137,7 +124,6 @@ function guardarAccesos(lista) {
   localStorage.setItem(CLAVE_ACCESOS, JSON.stringify(lista));
 }
 
-// Registra el escaneo en localStorage y actualiza el Panel
 function registrarIngreso(personaId) {
   const persona = buscarPersonaPorId(personaId);
   if (!persona) return null;
@@ -150,7 +136,8 @@ function registrarIngreso(personaId) {
     personaId: String(persona.id),
     fecha: fechaDesdeHoy(0),
     resultado: estadoCalculado.apto ? "Permitido" : "Denegado",
-    motivo: estadoCalculado.motivo
+    motivo: estadoCalculado.motivo,
+    porVencer: estadoCalculado.porVencer
   };
 
   listaAccesos.unshift(nuevoIngreso);
@@ -163,9 +150,6 @@ function registrarIngreso(personaId) {
   };
 }
 
-// Regla de estado:
-// - Si es APTO -> motivo: "Todo en regla"
-// - Si es NO APTO -> motivo: "No recibió la charla de seguridad" (o fecha vencida)
 function calcularEstado(persona) {
   if (!persona || !persona.charlaFecha) {
     return {
@@ -196,13 +180,12 @@ function calcularEstado(persona) {
   };
 }
 
-// Menú lateral compartido
 function renderMenu(paginaActiva) {
   const barra = document.getElementById("barra-lateral");
   if (!barra) return;
 
   const enlaces = [
-    { archivo: "Aptia.html", texto: "Panel", disponible: true },
+    { archivo: "index.html", texto: "Panel", disponible: true },
     { archivo: "#", texto: "Contratistas", disponible: false },
     { archivo: "#", texto: "Accesos", disponible: false },
     { archivo: "#", texto: "Vencimientos", disponible: false },
@@ -222,7 +205,7 @@ function renderMenu(paginaActiva) {
   const claseGuardia = "opcion-menu opcion-guardia" + (paginaActiva === "guardia.html" ? " activo" : "");
 
   barra.innerHTML =
-    '<div class="marca"><img src="logo-aptia-oscuro.png" alt="Logo de Aptia" class="logo-aptia"></div>' +
+    '<div class="marca"><img src="aptia-fondo-oscuro.jpg" alt="Logo de Aptia" class="logo-aptia"></div>' +
     '<nav class="menu">' +
     htmlEnlaces +
     '<a href="guardia.html" class="' + claseGuardia + '">Modo guardia</a>' +
@@ -234,7 +217,6 @@ function avisarNoDisponible(evento) {
   alert("Disponible en la siguiente versión");
 }
 
-// Genera el QR que apunta directo a guardia.html?id=X
 function dibujarQR(contenedor, personaId, tamano) {
   if (!contenedor) return;
   const medida = tamano || 170;

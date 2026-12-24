@@ -13,7 +13,7 @@
     <main class="contenido">
       <header class="barra-superior">
         <h1>Detalle de la persona</h1>
-        <a href="Aptia.html" class="boton-secundario">Volver</a>
+        <a href="index.html" class="boton-secundario">Volver</a>
       </header>
 
       <div id="contenedor-detalle"></div>
@@ -23,7 +23,7 @@
   <script src="https://cloudflare.com"></script>
   <script src="app.js"></script>
   <script>
-    renderMenu("Aptia.html");
+    renderMenu("index.html");
 
     const params = new URLSearchParams(window.location.search);
     const idPersona = params.get("id");
@@ -32,7 +32,7 @@
 
     if (!persona) {
       contenedor.innerHTML =
-        '<div class="aviso error">No se encontró la persona solicitada. <a href="Aptia.html">Volver al Panel</a></div>';
+        '<div class="aviso error">No se encontró la persona solicitada. <a href="index.html">Volver al Panel</a></div>';
     } else {
       const estado = calcularEstado(persona);
 
